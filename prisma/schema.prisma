@@ -4,6 +4,7 @@ generator client {
 
 datasource db {
   provider = "postgresql"
+  url      = env("DATABASE_URL")
 }
 
 enum Role {
@@ -62,6 +63,8 @@ model User {
 
   @@index([schoolId])
   @@index([status])
+
+  emailOtps      EmailOtp[]
 }
 
 model Verification {
