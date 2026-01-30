@@ -1,0 +1,97 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  STUDENT
+  EMPLOYER
+  TUTOR
+  ADMIN
+}
+
+enum UserStatus {
+  PENDING     // registered but not verified
+  ACTIVE      // fully verified
+  REJECTED    // verification failed
+  BANNED      // admin banned
+}
+
+enum VerificationStatus {
+  EMAIL_PENDING
+  ID_PENDING
+  REVIEW_PENDING
+  APPROVED
+  REJECTED
+}
+
+model School {
+  id           String   @id @default(uuid())
+  name         String
+  emailDomains String[] // ["edu", "ac.in", "mit.edu"]
+
+  users        User[]
+
+  createdAt    DateTime @default(now())
+}
+
+model User {
+  id             String   @id @default(uuid())
+  name           String
+  email          String   @unique
+  passwordHash   String
+
+  role           Role     @default(STUDENT)
+  status         UserStatus @default(PENDING)
+
+  emailVerified  Boolean  @default(false)
+  isVerified     Boolean  @default(false)
+
+  schoolId       String
+  school         School   @relation(fields: [schoolId], references: [id])
+
+  year           Int
+
+  verification   Verification?
+
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@index([schoolId])
+  @@index([status])
+}
+
+model Verification {
+  id                  String   @id @default(uuid())
+  userId              String   @unique
+  user                User     @relation(fields: [userId], references: [id])
+
+  status              VerificationStatus @default(EMAIL_PENDING)
+
+  studentIdFrontUrl   String?
+  studentIdBackUrl    String?
+
+  reviewedBy          String?  // admin userId
+  reviewedAt          DateTime?
+
+  rejectionReason     String?
+
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+}
+
+model EmailOtp {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+
+  otp       String
+  expiresAt DateTime
+
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}
