@@ -35,6 +35,7 @@ model School {
   emailDomains String[] // ["edu", "ac.in", "mit.edu"]
 
   users        User[]
+  posts        Post[]
 
   createdAt    DateTime @default(now())
 }
@@ -65,6 +66,9 @@ model User {
   @@index([status])
 
   emailOtps      EmailOtp[]
+  posts          Post[]
+  comments       Comment[]
+  likes          Like[]
 }
 
 model Verification {
@@ -73,6 +77,8 @@ model Verification {
   user                User     @relation(fields: [userId], references: [id])
 
   status              VerificationStatus @default(EMAIL_PENDING)
+
+  studentIdNumber     String?
 
   studentIdFrontUrl   String?
   studentIdBackUrl    String?
@@ -97,4 +103,76 @@ model EmailOtp {
   createdAt DateTime @default(now())
 
   @@index([userId])
+}
+
+enum PostCategory {
+  GENERAL
+  JOBS
+  HOUSING
+  RIDES
+  TUTORING
+  SOCIAL
+  SHOPPING // for "Selling my textbooks"
+}
+
+model Post {
+  id        String   @id @default(uuid())
+  content   String
+  category  PostCategory @default(GENERAL)
+
+  attachments Attachment[]
+
+  authorId  String
+  author    User     @relation(fields: [authorId], references: [id])
+
+  schoolId  String
+  school    School   @relation(fields: [schoolId], references: [id])
+
+  likes     Like[]
+  comments  Comment[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([schoolId])
+  @@index([category])
+}
+
+model Comment {
+  id        String   @id @default(uuid())
+  content   String
+
+  authorId  String
+  author    User     @relation(fields: [authorId], references: [id])
+
+  postId    String
+  post      Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Like {
+  id        String   @id @default(uuid())
+
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+
+  postId    String
+  post      Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+
+  @@unique([userId, postId])
+}
+
+model Attachment {
+  id        String   @id @default(uuid())
+  url       String
+  type      String   // "IMAGE", "PDF"
+
+  postId    String
+  post      Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
 }
