@@ -52,6 +52,10 @@ model User {
   emailVerified  Boolean  @default(false)
   isVerified     Boolean  @default(false)
 
+  image          String?
+  bio            String?
+  skills         String[]
+
   schoolId       String
   school         School   @relation(fields: [schoolId], references: [id])
 

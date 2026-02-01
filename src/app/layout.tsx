@@ -7,6 +7,7 @@ import { Toaster } from "sonner";
 import { ourFileRouter } from "@/app/api/uploadthing/core";
 import "./globals.css";
 import { AuthProvider } from "@/components/providers/AuthProvider";
+import { Navbar } from "@/components/Navbar";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -34,6 +35,7 @@ export default function RootLayout({
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
         <AuthProvider>
+          <Navbar />
           <NextSSRPlugin
             /**
              * The `extractRouterConfig` will extract **only** the route configs
